@@ -22,6 +22,7 @@ import httpx
 
 from app.core.config import get_settings
 from app.models.enums import Provider
+from app.services.rate_limit import limiter_for
 
 logger = logging.getLogger(__name__)
 
@@ -84,7 +85,9 @@ async def chat(
     max_tokens: int = 1024,
     json_mode: bool = False,
 ) -> LLMResult:
-    url = f"{resolve_base_url(provider, base_url)}/chat/completions"
+    endpoint = resolve_base_url(provider, base_url)
+    url = f"{endpoint}/chat/completions"
+    limiter = limiter_for(endpoint, model, get_settings().llm_rpm_limit)
     headers = {"Content-Type": "application/json"}
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"
@@ -103,6 +106,7 @@ async def chat(
     last_error = "unknown error"
     async with _client() as client:
         for attempt in range(MAX_ATTEMPTS):
+            await limiter.acquire()  # stay under the provider's requests-per-minute limit
             started = time.perf_counter()
             response: httpx.Response | None = None
             try:

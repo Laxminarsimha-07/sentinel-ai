@@ -1,5 +1,9 @@
+"use client";
+
 import type { ReactNode } from "react";
 import { AlertTriangle } from "lucide-react";
+import { ApiError } from "@/lib/api";
+import { useServerWaking } from "@/lib/server-state";
 import { cn } from "@/lib/utils";
 
 export function Skeleton({ className }: { className?: string }) {
@@ -19,6 +23,9 @@ export function EmptyState({ title, body, action }: { title: string; body: React
 
 /** Errors explain what happened and how to fix it. */
 export function ErrorNotice({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
+  const waking = useServerWaking();
+  // While the server is waking up, the banner already explains this; don't double up.
+  if (waking && error instanceof ApiError && error.status === 0) return null;
   const message = error instanceof Error ? error.message : "Something went wrong.";
   return (
     <div role="alert" className="flex items-start gap-3 rounded-[var(--radius-surface)] border border-breach/30 bg-breach-soft px-4 py-3 text-sm">

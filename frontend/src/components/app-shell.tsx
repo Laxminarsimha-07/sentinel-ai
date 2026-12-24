@@ -7,6 +7,7 @@ import { Crosshair, LayoutGrid, Library, LogOut, Server } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
+import { ServerStatus } from "./server-status";
 
 const NAV = [
   { href: "/dashboard", label: "Overview", icon: LayoutGrid },
@@ -83,7 +84,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           </button>
         </div>
       </aside>
-      <main className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 lg:py-12">{children}</main>
+      <main className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 lg:py-12">
+        <ServerStatus />
+        {children}
+      </main>
     </div>
   );
 }

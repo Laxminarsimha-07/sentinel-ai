@@ -39,6 +39,9 @@ class Settings(BaseSettings):
     groq_api_key: str = ""
     gemini_api_key: str = ""
     llm_timeout_seconds: float = 45.0
+    # Max requests per minute we send to EACH model (per endpoint). Groq's free tier
+    # allows about 10 RPM on some models; staying under it avoids 429 errors.
+    llm_rpm_limit: int = 10
 
     # --- Judge ---
     judge_provider: str = "groq"  # groq | gemini | openai_compatible

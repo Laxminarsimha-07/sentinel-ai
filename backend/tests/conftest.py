@@ -26,6 +26,7 @@ os.environ["GROQ_API_KEY"] = "server-groq-key-for-tests"
 os.environ["GEMINI_API_KEY"] = ""
 os.environ["RUN_WORKER_IN_API"] = "false"
 os.environ["WORKER_CONCURRENCY"] = "3"
+os.environ["LLM_RPM_LIMIT"] = "100000"  # rate limiting has its own tests
 
 import jwt  # noqa: E402
 import pytest  # noqa: E402

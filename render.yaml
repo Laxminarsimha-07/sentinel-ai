@@ -1,0 +1,44 @@
+# Render Blueprint: Render reads this file and creates the backend service.
+# Secrets are marked `sync: false`, so Render asks you for them in its dashboard;
+# they are never stored in this repository.
+services:
+  - type: web
+    name: sentinel-ai-api
+    runtime: python
+    plan: free
+    region: frankfurt          # close to the Supabase database (Europe)
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    # Apply database migrations and load the attack library, then start the API.
+    # Both steps are safe to repeat on every deploy.
+    startCommand: alembic upgrade head && python scripts/seed_attacks.py && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health
+    autoDeploy: true           # every push to main redeploys
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: LOG_LEVEL
+        value: INFO
+      - key: RUN_WORKER_IN_API
+        value: "true"          # one free instance runs both the API and the worker
+      - key: WORKER_CONCURRENCY
+        value: "1"
+      - key: LLM_RPM_LIMIT
+        value: "10"
+      - key: ALLOW_PRIVATE_TARGETS
+        value: "false"
+      - key: JUDGE_PROVIDER
+        value: groq
+      - key: JUDGE_MODEL
+        value: openai/gpt-oss-120b
+      # --- secrets: you paste these in the Render dashboard ---
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: ENCRYPTION_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false

@@ -57,6 +57,10 @@ class Target(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
 
     owner: Mapped[Profile] = relationship(back_populates="targets")
 
+    @property
+    def has_api_key(self) -> bool:
+        return self.encrypted_api_key is not None
+
 
 class Attack(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
     """An attack (or benign control) prompt. owner_id NULL = global library."""

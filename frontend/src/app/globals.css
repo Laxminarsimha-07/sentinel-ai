@@ -1,0 +1,89 @@
+@import "tailwindcss";
+
+/*
+  SentinelAI design tokens
+  ------------------------
+  Colour carries meaning, never decoration:
+    breach   = an attack succeeded (the ONLY use of red)
+    resisted = the target held
+    caution  = errors / incomplete data
+  Ink (navy) is used for text and primary actions.
+*/
+@theme {
+  --color-bench: #eef1f4;       /* app background */
+  --color-paper: #ffffff;       /* surfaces */
+  --color-ink: #142032;         /* text, primary buttons */
+  --color-ink-soft: #2a3a52;    /* hover on ink */
+  --color-muted: #5a6779;       /* secondary text */
+  --color-faint: #8a95a5;       /* tertiary text, placeholders */
+  --color-line: #d5dbe3;        /* borders */
+  --color-line-soft: #e6eaef;   /* dividers inside surfaces */
+
+  --color-breach: #c1272d;
+  --color-breach-soft: #fbeaea;
+  --color-resisted: #2d7a6b;
+  --color-resisted-soft: #e6f2ef;
+  --color-caution: #a86b12;
+  --color-caution-soft: #fbf1e1;
+
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "IBM Plex Sans Condensed", "IBM Plex Sans", ui-sans-serif, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Radii follow hierarchy: controls are tighter than surfaces. */
+  --radius-control: 6px;
+  --radius-surface: 10px;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background: var(--color-bench);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  /* Visible keyboard focus everywhere, never on mouse click. */
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  ::selection {
+    background: #c9d6ea;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes dialog-in {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: scale(1); }
+}

@@ -42,3 +42,23 @@ services:
         sync: false
       - key: CORS_ORIGINS
         sync: false
+
+  - type: web
+    name: sentinel-ai-web
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    startCommand: npx next start -H 0.0.0.0 -p $PORT
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      # These three are PUBLIC by design (they ship to every visitor's browser).
+      # NEXT_PUBLIC_ values are baked in at build time, so changing them needs a redeploy.
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        value: https://zkqiifvhgopfnrugcffq.supabase.co
+      - key: NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+        value: sb_publishable_mlY-CD9wNw57cd4GrmtaWg_zs6ZVm2O
+      - key: NEXT_PUBLIC_API_URL
+        value: https://sentinel-ai-api-jgiz.onrender.com

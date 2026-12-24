@@ -53,3 +53,23 @@ async def test_readiness_with_working_database(client):
 
     assert response.status_code == 200
     assert response.json() == {"status": "ok", "database": "ok"}
+
+
+async def test_server_errors_keep_cors_headers(client):
+    """Regression: a crash must still return CORS headers, or the browser reports a
+    misleading CORS error and the frontend can't show what actually went wrong."""
+    from app.api.deps import get_current_user
+
+    async def crash():
+        raise RuntimeError("database exploded")
+
+    app.dependency_overrides[get_current_user] = crash
+    try:
+        response = await client.get("/api/v1/me", headers={"Origin": "http://localhost:3000"})
+    finally:
+        app.dependency_overrides.clear()
+
+    assert response.status_code == 500
+    assert response.json() == {"detail": "Internal server error"}
+    assert response.headers["access-control-allow-origin"] == "http://localhost:3000"
+    assert "database exploded" not in response.text  # never leak internals

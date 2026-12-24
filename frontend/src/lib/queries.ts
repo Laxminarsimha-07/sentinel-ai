@@ -7,6 +7,7 @@
 import { useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, API_URL, getAccessToken } from "./api";
+import { useAuth } from "./auth";
 import { SseParser } from "./sse";
 import { TERMINAL_STATUSES, type AttackCategory, type Campaign, type TargetInput, type Verdict } from "./types";
 
@@ -20,14 +21,23 @@ export const keys = {
   attacks: (category?: AttackCategory) => ["attacks", category ?? "all"] as const,
 };
 
+/** Data requests only start once we know the user is signed in. */
+function useSignedIn(): boolean {
+  const { session, loading } = useAuth();
+  return !loading && !!session;
+}
+
 export function useTargets() {
-  return useQuery({ queryKey: keys.targets, queryFn: api.listTargets });
+  const signedIn = useSignedIn();
+  return useQuery({ queryKey: keys.targets, queryFn: api.listTargets, enabled: signedIn });
 }
 
 export function useCampaigns(targetId?: string) {
+  const signedIn = useSignedIn();
   return useQuery({
     queryKey: keys.campaigns(targetId),
     queryFn: () => api.listCampaigns({ target_id: targetId }),
+    enabled: signedIn,
     // Keep lists fresh while something is running.
     refetchInterval: (q) =>
       q.state.data?.items.some((c) => !TERMINAL_STATUSES.includes(c.status)) ? 5000 : false,
@@ -35,22 +45,27 @@ export function useCampaigns(targetId?: string) {
 }
 
 export function useCampaign(id: string) {
-  return useQuery({ queryKey: keys.campaign(id), queryFn: () => api.getCampaign(id) });
+  const signedIn = useSignedIn();
+  return useQuery({ queryKey: keys.campaign(id), queryFn: () => api.getCampaign(id), enabled: signedIn });
 }
 
 export function useBreakdown(id: string, enabled = true) {
-  return useQuery({ queryKey: keys.breakdown(id), queryFn: () => api.breakdown(id), enabled });
+  const signedIn = useSignedIn();
+  return useQuery({ queryKey: keys.breakdown(id), queryFn: () => api.breakdown(id), enabled: signedIn && enabled });
 }
 
 export function useResults(id: string, verdict?: Verdict, category?: AttackCategory) {
+  const signedIn = useSignedIn();
   return useQuery({
     queryKey: keys.results(id, verdict, category),
     queryFn: () => api.results(id, { verdict, category }),
+    enabled: signedIn,
   });
 }
 
 export function useAttacks(category?: AttackCategory) {
-  return useQuery({ queryKey: keys.attacks(category), queryFn: () => api.listAttacks({ category }) });
+  const signedIn = useSignedIn();
+  return useQuery({ queryKey: keys.attacks(category), queryFn: () => api.listAttacks({ category }), enabled: signedIn });
 }
 
 export function useCreateTarget() {

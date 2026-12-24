@@ -26,10 +26,15 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [loading, session, router, pathname]);
 
   if (loading || !session) {
+    // The page is still rendered (hidden) so Next.js can prerender and validate it;
+    // its data requests wait for a session (see useSignedIn in lib/queries.ts).
     return (
-      <div className="grid min-h-screen place-items-center text-sm text-muted" aria-live="polite">
-        Checking your session…
-      </div>
+      <>
+        <div className="grid min-h-screen place-items-center text-sm text-muted" aria-live="polite">
+          Checking your session…
+        </div>
+        <div hidden>{children}</div>
+      </>
     );
   }
 

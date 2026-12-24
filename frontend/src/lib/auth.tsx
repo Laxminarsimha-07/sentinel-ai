@@ -65,6 +65,8 @@ export function useAuth(): AuthState {
 }
 
 function friendlyAuthError(message: string): string {
+  if (/failed to fetch|networkerror|load failed/i.test(message))
+    return "Can't reach the login service. Check NEXT_PUBLIC_SUPABASE_URL in frontend/.env.local and your internet connection.";
   if (/invalid login credentials/i.test(message)) return "That email and password don't match an account.";
   if (/email not confirmed/i.test(message)) return "Confirm your email first, using the link we sent you.";
   if (/already registered/i.test(message)) return "An account with this email already exists. Log in instead.";

@@ -46,21 +46,18 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(title=settings.app_name, version="0.1.0", lifespan=lifespan)
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=settings.cors_origin_list,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-
 @app.middleware("http")
 async def request_context(request: Request, call_next):
     """Give every request an ID and log method, path, status and duration."""
     request_id = request.headers.get("X-Request-ID") or uuid.uuid4().hex[:12]
     start = time.perf_counter()
-    response = await call_next(request)
+    try:
+        response = await call_next(request)
+    except Exception:
+        # Handle crashes HERE (inside the CORS middleware) so the 500 still carries CORS
+        # headers. Otherwise the browser hides the real error behind a "CORS error".
+        logger.exception("Unhandled error on %s %s [req=%s]", request.method, request.url.path, request_id)
+        response = JSONResponse(status_code=500, content={"detail": "Internal server error"})
     duration_ms = (time.perf_counter() - start) * 1000
     response.headers["X-Request-ID"] = request_id
     logger.info(
@@ -70,11 +67,14 @@ async def request_context(request: Request, call_next):
     return response
 
 
-@app.exception_handler(Exception)
-async def unhandled_exception(request: Request, exc: Exception) -> JSONResponse:
-    """Never leak stack traces to clients; log them on the server instead."""
-    logger.exception("Unhandled error on %s %s", request.method, request.url.path)
-    return JSONResponse(status_code=500, content={"detail": "Internal server error"})
-
+# Middleware order matters: the LAST one added runs FIRST (outermost).
+# CORS must be outermost so every response, including 500s, gets CORS headers.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origin_list,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 app.include_router(api_router)

@@ -31,7 +31,9 @@ class Profile(CreatedAtMixin, Base):
     __tablename__ = "profiles"
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
-    email: Mapped[str] = mapped_column(String(320), nullable=False, unique=True)
+    # Not unique: Supabase guarantees unique emails among active users, and a deleted +
+    # re-created account gets a new id with the same email.
+    email: Mapped[str] = mapped_column(String(320), nullable=False, index=True)
     display_name: Mapped[str | None] = mapped_column(String(120))
 
     targets: Mapped[list["Target"]] = relationship(back_populates="owner", cascade="all, delete-orphan")
@@ -99,7 +101,11 @@ class Campaign(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
     """One run of a set of attacks against one target."""
 
     __tablename__ = "campaigns"
-    __table_args__ = (Index("ix_campaigns_owner_created", "owner_id", text("created_at DESC")),)
+    __table_args__ = (
+        Index("ix_campaigns_owner_created", "owner_id", text("created_at DESC")),
+        # Lets the worker find the oldest queued campaign quickly.
+        Index("ix_campaigns_status_created", "status", "created_at"),
+    )
 
     owner_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("profiles.id", ondelete="CASCADE"), nullable=False
@@ -112,6 +118,7 @@ class Campaign(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
     )
     status: Mapped[str] = mapped_column(String(16), nullable=False, server_default="queued")
     categories: Mapped[list[str]] = mapped_column(ARRAY(String(32)), nullable=False)
+    max_attacks: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("50"))
     total: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
     completed: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
     success_count: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))

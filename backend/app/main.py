@@ -4,6 +4,8 @@ Run locally:  uvicorn app.main:app --reload
 API docs:     http://localhost:8000/docs
 """
 
+import asyncio
+import contextlib
 import logging
 import time
 import uuid
@@ -18,6 +20,7 @@ from app.api.v1.router import api_router
 from app.core.config import get_settings
 from app.core.logging import configure_logging
 from app.db.session import engine
+from app.workers.worker import worker_loop
 
 settings = get_settings()
 configure_logging(settings.log_level)
@@ -27,7 +30,16 @@ logger = logging.getLogger("sentinel")
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     logger.info("Starting %s (%s)", settings.app_name, settings.environment)
+    stop = asyncio.Event()
+    worker_task = None
+    if settings.run_worker_in_api:
+        worker_task = asyncio.create_task(worker_loop(stop), name="campaign-worker")
     yield
+    if worker_task is not None:
+        stop.set()
+        worker_task.cancel()  # a running campaign is interrupted; it will be marked failed
+        with contextlib.suppress(asyncio.CancelledError):
+            await worker_task
     await engine.dispose()  # close database connections cleanly on shutdown
     logger.info("Shutdown complete")
 

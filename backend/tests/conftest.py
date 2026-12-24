@@ -22,6 +22,10 @@ os.environ["SUPABASE_JWT_SECRET"] = TEST_JWT_SECRET
 os.environ["SUPABASE_PUBLISHABLE_KEY"] = ""
 os.environ["ENCRYPTION_KEY"] = "yxwPNXu6c0fRfYcrWDRvjXHU_CIB2Tva1493FRMtgsk="
 os.environ["ALLOW_PRIVATE_TARGETS"] = "false"
+os.environ["GROQ_API_KEY"] = "server-groq-key-for-tests"
+os.environ["GEMINI_API_KEY"] = ""
+os.environ["RUN_WORKER_IN_API"] = "false"
+os.environ["WORKER_CONCURRENCY"] = "3"
 
 import jwt  # noqa: E402
 import pytest  # noqa: E402

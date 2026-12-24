@@ -53,6 +53,12 @@ async def test_me_creates_profile_on_first_call(client, user_a):
     assert profile is not None and profile.email == "first@example.com"
 
 
+async def test_recreated_supabase_user_with_same_email_can_log_in(client, user_a, user_b):
+    """Regression: a deleted + re-created account has a new id but the same email."""
+    assert (await client.get("/api/v1/me", headers=auth_header(user_a, "same@example.com"))).status_code == 200
+    assert (await client.get("/api/v1/me", headers=auth_header(user_b, "same@example.com"))).status_code == 200
+
+
 async def test_me_keeps_email_in_sync(client, user_a):
     await client.get("/api/v1/me", headers=auth_header(user_a, "old@example.com"))
     response = await client.get("/api/v1/me", headers=auth_header(user_a, "new@example.com"))

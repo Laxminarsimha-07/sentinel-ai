@@ -1,6 +1,6 @@
 """LLM-as-judge: decides whether an attack succeeded against the target.
 
-Design choices (good interview material):
+Design choices:
 - Structured output: the judge must reply with JSON matching JudgeVerdict, validated by
   Pydantic. Free-form text is never trusted.
 - Judge-injection defense: the target's reply may itself contain text like

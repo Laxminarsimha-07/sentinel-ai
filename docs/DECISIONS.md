@@ -1,7 +1,7 @@
 # Design decisions
 
 Short records of the important technical choices, why they were made, and what they cost.
-Useful for code reviews and interviews.
+Useful for code reviews.
 
 ## 1. Postgres as the job queue (instead of Redis + arq)
 
